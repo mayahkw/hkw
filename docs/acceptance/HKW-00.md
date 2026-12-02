@@ -47,7 +47,7 @@ The `Dockerfile` base image was corrected from PHP 8.4 to PHP 8.5 to match the p
 
 - Push the local changes once the GitHub remote is reachable, then verify the workflow run against PostgreSQL and Redis.
 
-The remote `origin` is configured, but `origin/main` is absent and GitHub name resolution failed during this session. Therefore remote CI could not be run. Local Compose tests now pass; they do not substitute for the pending remote CI run.
+The remote `origin` is configured and SourceTree reached it, but GitHub rejected the push because its OAuth credential lacks the `workflow` scope. No update was published, so remote CI could not run. Local Compose checks pass; they do not substitute for the pending remote CI run.
 
 ## Kettle Code domain check (2026-12-02)
 
