@@ -6,10 +6,10 @@ Estado: propuesta de desarrollo desde cero. HKW-00 en progreso; las demás épic
 
 | Alcance | Estado | Nota |
 |---|---|---|
-| HKW-00 — Arranque greenfield | En progreso | Base, pipeline y verificaciones locales completadas; falta validar Compose y CI con PostgreSQL/Redis reales. |
+| HKW-00 — Arranque greenfield | En progreso | Compose local validado y workflow de CI creado; falta publicar los cambios y confirmar el pipeline en el remoto. |
 | HKW-01 a HKW-32 | Pendientes | No se inicia HKW-01 hasta cerrar la aceptación de HKW-00. |
 
-Revisión del entorno (2026-12-02): el repositorio está limpio, pero no tiene remoto Git; Docker Desktop, `psql`, `redis-server` y Homebrew no están disponibles. Kettle Code tiene un vhost `hkw.test` habilitado que apunta a `public/` con SSL. Tras corregir los drivers Redis locales, el navegador mostró la página inicial de HKW. La ejecución de CI y la prueba PostgreSQL/Redis de Compose siguen pendientes.
+Revisión del entorno (2026-12-02): existe el commit local `387f464` (`Inicio`) en `main` y el remoto `origin` está configurado como `https://github.com/mayahkw/hkw.git`; la referencia `origin/main` aparece ausente y la resolución de GitHub falló desde el entorno, por lo que no se confirmó un push. Docker Desktop quedó activo. El vhost `hkw.test` de Kettle se había verificado antes con configuración local, pero el `.env` actual se creó desde `.env.example` para Compose y apunta a los servicios `postgres` y `redis`; esa configuración está dirigida a Docker. La aceptación local de Compose ya pasó; la ejecución del pipeline en remoto sigue pendiente.
 
 ## Decisiones iniciales
 Monolito modular Laravel + Vue 3/TypeScript/Inertia/Pinia + PostgreSQL; Redis, S3, Docker, Git, CI/CD. Ant Design Vue como candidato; Electron y Python para MIA. Validar versiones estables y compatibilidad antes de fijar dependencias. Separar tenant (cliente SaaS) de empresa legal y sucursal. Núcleo obligatorio; módulos opcionales por tenant y empresa; permisos por usuario. API REST versionada y adaptadores externos. No crear microservicios hasta justificarlo.
@@ -51,9 +51,11 @@ P0: fundamento; P1: piloto; P2: expansión. Las dependencias son puertas mínima
 - Tareas: inicializar Git y Laravel/Vue; configurar Docker con PostgreSQL y Redis; crear entornos local, CI y staging; fijar versiones y convenciones; documentar ADR de tenancy y módulos; crear pruebas de humo y pipeline; preparar datos sintéticos.
 - Aceptación: un clon limpio arranca con instrucciones reproducibles; migraciones y pruebas pasan en CI; ningún secreto versionado.
 - Entregables: repositorio inicial, README, ADR, pipeline y evidencia de ejecución.
-- Evidencia local: repositorio Git inicializado; scaffold Laravel 13 / Vue 3 / TypeScript / Inertia / Pinia; Compose, CI y estándares documentados; `php artisan test` (4 pruebas, 18 aserciones), `vendor/bin/pint --test`, `npm ci`, `npm run build`, migraciones SQLite, sintaxis YAML y arranque desde clon limpio verificados; `.env` ignorado por Git.
+- Evidencia local previa: scaffold Laravel 13 / Vue 3 / TypeScript / Inertia / Pinia; Compose y estándares documentados; las pruebas, Pint, npm, build, migraciones SQLite y `.env` ignorado se habían verificado en ejecuciones anteriores.
+- Evidencia Compose (2026-12-02): PHP 8.5.13; PostgreSQL 18 y Redis 8 saludables; Vite y Laravel levantados; tres migraciones aplicadas en PostgreSQL; Redis contestó `PONG`; `/up` y `/api/v1/health` respondieron desde el contenedor; `php artisan test` pasó (4 pruebas, 18 aserciones); Pint pasó en 28 archivos; `npm run build` completó con 773 módulos transformados; la sintaxis YAML del workflow y `docker compose config` validaron correctamente.
+- Revisión Git (2026-12-02): el commit `387f464` está local. El `Dockerfile` se cambió de PHP 8.4 a 8.5 para coincidir con el estándar del proyecto y quedó modificado después del commit. `.env` sigue ignorado.
 - Diagnóstico Kettle (2026-12-02): el virtual host `hkw.test` apunta a `public/` y SSL está configurado. El error `getaddrinfo for redis failed` se corrigió en el `.env` local usando cache/sesión en archivo y cola síncrona; el navegador ya renderiza la página inicial. La configuración local usa MySQL, mientras CI y el stack de referencia siguen usando PostgreSQL/Redis.
-- Pendiente para aceptar: probar arranque y health checks con Docker Compose y ejecutar pipeline con PostgreSQL/Redis. Docker Desktop y el remoto/runner de CI no están disponibles en el entorno actual.
+- Pendiente para aceptar: publicar los cambios cuando haya conectividad con el remoto y ejecutar `.github/workflows/ci.yml` con PostgreSQL/Redis en GitHub Actions. El workflow ya está definido, pero su resultado remoto sigue sin verificarse.
 
 ### HKW-01 — Core y multiempresa
 

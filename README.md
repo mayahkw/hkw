@@ -30,7 +30,7 @@ vendor/bin/pint --test
 npm run build
 ```
 
-CI runs migrations and backend checks against PostgreSQL and compiles the production frontend bundle. Unit/feature tests default to in-memory SQLite for speed; PostgreSQL integration coverage is enforced in CI.
+GitHub Actions runs PostgreSQL migrations, backend tests, Pint, and the production frontend build. Unit/feature tests default to in-memory SQLite for speed; CI also requires the migrations to pass against PostgreSQL.
 
 ## Repository map
 

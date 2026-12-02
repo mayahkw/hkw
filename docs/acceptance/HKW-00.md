@@ -7,9 +7,9 @@ Status: **in progress** as of 2026-12-02. The implementation checks below were l
 - Initialized Git on branch `main`.
 - Created Laravel 13 application scaffold with Vue 3, TypeScript, Inertia 2, Vite, and Pinia; no tenant or business features are wired.
 - Added Docker Compose services for Laravel, Vite, PostgreSQL, and Redis, with dependency health checks and persistent local volumes.
-- Added CI jobs for PostgreSQL migrations/tests, Pint, and Vue/TypeScript production build.
+- Added `.github/workflows/ci.yml` for PHP 8.5, PostgreSQL 18, Redis 8, Pint, Laravel tests, and the Node 24 production build. Its remote GitHub Actions run is pending; adding a workflow file alone does not satisfy that verification.
 - Added local/CI/staging setup guidance, staging variable template, synthetic development-only seeder, ADR 0001, and technical standards.
-- Committed dependency locks for Composer and npm. `.env`, `vendor`, `node_modules`, and build output are ignored by Git.
+- Dependency locks for Composer and npm are tracked. `.env`, `vendor`, `node_modules`, and build output are ignored by Git.
 
 ## Local validation
 
@@ -25,19 +25,36 @@ Status: **in progress** as of 2026-12-02. The implementation checks below were l
 | Clean clone of commit `3459aab`, Composer/npm install, app key generation, tests, Pint, build, SQLite migrations | Passed; clone ended clean |
 | Tracked credential review | Passed; no generated `.env` or live credentials tracked; checked-in values are blank or local/test-only examples |
 
+## Docker Compose validation (2026-12-02)
+
+| Check | Result |
+|---|---|
+| Docker Engine | Passed; Docker Desktop server 29.10.1 available |
+| Runtime image | Passed; container PHP 8.5.13 |
+| Compose services | Passed; Laravel healthy, PostgreSQL healthy, Redis healthy, Vite running |
+| PostgreSQL migrations | Passed; all 3 framework migrations applied |
+| Redis connectivity | Passed; `redis-cli ping` returned `PONG` |
+| Laravel endpoints | Passed inside the app container; `/up` rendered the healthy page and `/api/v1/health` returned `{"status":"ok"}` |
+| `docker compose exec app php artisan test` | Passed: 4 tests, 18 assertions |
+| `docker compose exec app vendor/bin/pint --test` | Passed: 28 files |
+| `docker compose exec vite npm run build` | Passed; 773 modules transformed and Vite production assets emitted |
+| CI workflow YAML syntax | Passed with Ruby Psych parser; remote GitHub Actions execution is still pending |
+| Host-side curl to `127.0.0.1:8000` | Not verified from the Codex execution sandbox; container health checks and in-container HTTP requests passed |
+
+The `Dockerfile` base image was corrected from PHP 8.4 to PHP 8.5 to match the project standard. This change is currently uncommitted after commit `387f464` (`Inicio`).
+
 ## Pending acceptance
 
-- Start the full Compose stack and verify PostgreSQL, Redis, Laravel, Vite, and their health checks.
-- Run the configured CI workflow against PostgreSQL and Redis.
+- Push the local changes once the GitHub remote is reachable, then verify the workflow run against PostgreSQL and Redis.
 
-Docker Desktop, `psql`, `redis-server`, and Homebrew are not installed in the current host environment. The repository has no configured remote, so there is no CI runner available from this workspace. The local Laravel tests and migration check used in-memory SQLite; they do not substitute for PostgreSQL/Redis Compose and CI verification.
+The remote `origin` is configured, but `origin/main` is absent and GitHub name resolution failed during this session. Therefore remote CI could not be run. Local Compose tests now pass; they do not substitute for the pending remote CI run.
 
 ## Kettle Code domain check (2026-12-02)
 
 - Kettle has an enabled `hkw.test` virtual host with `DocumentRoot` at this repository's `public/` directory and SSL enabled.
 - A direct shell request could not resolve `hkw.test` in the command environment. The user's browser successfully loaded the site after the local configuration fix below, so browser access is verified.
-- The untracked local `.env` now points `APP_URL` to `https://hkw.test`, uses MySQL on `127.0.0.1:3306`, and uses file sessions/cache with a synchronous queue. `REDIS_HOST` is set to `127.0.0.1` for any future local Redis service; Redis is not required by these selected drivers.
-- The browser reload initially reproduced `RedisException: getaddrinfo for redis failed`. After changing local `.env` to `SESSION_DRIVER=file`, `CACHE_STORE=file`, and `QUEUE_CONNECTION=sync`, then clearing Laravel's config cache, the browser rendered the HKW welcome page. `php artisan config:show` confirmed the selected app URL/cache/session/queue settings; `php artisan test` passed (4 tests, 18 assertions).
+- The current ignored local `.env` was copied from `.env.example` for the Docker Compose stack; it points to the Compose PostgreSQL and Redis services. This is not the prior Kettle/MySQL host configuration, so do not assume `hkw.test` is currently backed by the same settings.
+- Historically, the browser reload initially reproduced `RedisException: getaddrinfo for redis failed`. Changing the local Kettle `.env` to file sessions/cache and a synchronous queue made the browser render the HKW welcome page. The current `.env` has since been replaced with the Compose template above.
 - Next local step: verify `/up` and `/api/v1/health` through `https://hkw.test`, then decide whether to keep the original Docker/PostgreSQL/Redis acceptance or explicitly revise it for the Kettle-based local workflow.
 
 This local Kettle route would verify the virtual host, but it does not satisfy the existing HKW-00 Compose/PostgreSQL/Redis CI acceptance. Keep the epic in progress unless the roadmap's acceptance is explicitly revised.
