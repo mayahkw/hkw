@@ -1,13 +1,13 @@
 # HKW-00 acceptance evidence
 
-Status: **in progress** as of 2026-12-02. The implementation checks below were last run on 2026-11-27. Do not start HKW-01 until the pending acceptance items pass.
+Status: **accepted** as of 2026-12-02. HKW-00 acceptance criteria passed. HKW-01 is now the next eligible epic and has not been started.
 
 ## Implemented
 
 - Initialized Git on branch `main`.
 - Created Laravel 13 application scaffold with Vue 3, TypeScript, Inertia 2, Vite, and Pinia; no tenant or business features are wired.
 - Added Docker Compose services for Laravel, Vite, PostgreSQL, and Redis, with dependency health checks and persistent local volumes.
-- Added `.github/workflows/ci.yml` for PHP 8.5, PostgreSQL 18, Redis 8, Pint, Laravel tests, and the Node 24 production build. Its remote GitHub Actions run is pending; adding a workflow file alone does not satisfy that verification.
+- Added `.github/workflows/ci.yml` for PHP 8.5, PostgreSQL 18, Redis 8, Pint, Laravel tests, and the Node 24 production build. GitHub Actions run 1 passed for commit `042fc7a`: [view CI run](https://github.com/mayahkw/hkw/actions/runs/46980290288).
 - Added local/CI/staging setup guidance, staging variable template, synthetic development-only seeder, ADR 0001, and technical standards.
 - Dependency locks for Composer and npm are tracked. `.env`, `vendor`, `node_modules`, and build output are ignored by Git.
 
@@ -38,16 +38,16 @@ Status: **in progress** as of 2026-12-02. The implementation checks below were l
 | `docker compose exec app php artisan test` | Passed: 4 tests, 18 assertions |
 | `docker compose exec app vendor/bin/pint --test` | Passed: 28 files |
 | `docker compose exec vite npm run build` | Passed; 773 modules transformed and Vite production assets emitted |
-| CI workflow YAML syntax | Passed with Ruby Psych parser; remote GitHub Actions execution is still pending |
+| CI workflow YAML syntax | Passed with Ruby Psych parser; GitHub Actions run 1 passed on commit `042fc7a` |
 | Host-side curl to `127.0.0.1:8000` | Not verified from the Codex execution sandbox; container health checks and in-container HTTP requests passed |
 
-The `Dockerfile` base image was corrected from PHP 8.4 to PHP 8.5 to match the project standard. This change is currently uncommitted after commit `387f464` (`Inicio`).
+The `Dockerfile` uses PHP 8.5 to match the project standard. The published `main` branch is synchronized at commit `042fc7a`.
 
-## Pending acceptance
+## Acceptance result
 
-- Push the local changes once the GitHub remote is reachable, then verify the workflow run against PostgreSQL and Redis.
+**Passed.** The reproducible clone setup is documented, local Compose checks pass, GitHub Actions passed migrations/tests and frontend/Pint checks, and no live secret is tracked. The working tree was clean when acceptance was confirmed.
 
-The remote `origin` is configured and SourceTree reached it, but GitHub rejected the push because its OAuth credential lacks the `workflow` scope. No update was published, so remote CI could not run. Local Compose checks pass; they do not substitute for the pending remote CI run.
+The remote is `origin`; the branch is synchronized. An initial SourceTree push was rejected for missing OAuth `workflow` scope; after authentication was corrected, the normal push succeeded and CI passed.
 
 ## Kettle Code domain check (2026-12-02)
 
@@ -55,9 +55,9 @@ The remote `origin` is configured and SourceTree reached it, but GitHub rejected
 - A direct shell request could not resolve `hkw.test` in the command environment. The user's browser successfully loaded the site after the local configuration fix below, so browser access is verified.
 - The current ignored local `.env` was copied from `.env.example` for the Docker Compose stack; it points to the Compose PostgreSQL and Redis services. This is not the prior Kettle/MySQL host configuration, so do not assume `hkw.test` is currently backed by the same settings.
 - Historically, the browser reload initially reproduced `RedisException: getaddrinfo for redis failed`. Changing the local Kettle `.env` to file sessions/cache and a synchronous queue made the browser render the HKW welcome page. The current `.env` has since been replaced with the Compose template above.
-- Next local step: verify `/up` and `/api/v1/health` through `https://hkw.test`, then decide whether to keep the original Docker/PostgreSQL/Redis acceptance or explicitly revise it for the Kettle-based local workflow.
+- Current local runtime is Docker Compose, not the earlier Kettle/MySQL setup. The Kettle domain may need its own host-oriented `.env` before use; this does not affect the accepted Compose configuration.
 
-This local Kettle route would verify the virtual host, but it does not satisfy the existing HKW-00 Compose/PostgreSQL/Redis CI acceptance. Keep the epic in progress unless the roadmap's acceptance is explicitly revised.
+The prior Kettle check is historical evidence only; the accepted runtime and CI baseline is Docker Compose with PostgreSQL and Redis.
 
 ## Rollback
 

@@ -1,15 +1,15 @@
 # HKW Platform — Roadmap Greenfield v2.0
 
-Estado: propuesta de desarrollo desde cero. HKW-00 en progreso; las demás épicas pendientes. No se requiere código de Globalia, NEXA ni MIA; sus conceptos se conservan como requisitos. Actualizado el 2026-12-02.
+Estado: propuesta de desarrollo desde cero. HKW-00 completada; HKW-01 a HKW-32 pendientes. No se requiere código de Globalia, NEXA ni MIA; sus conceptos se conservan como requisitos. Actualizado el 2026-12-02.
 
 ## Estado de avance
 
 | Alcance | Estado | Nota |
 |---|---|---|
-| HKW-00 — Arranque greenfield | En progreso | Compose local validado y workflow de CI creado; falta publicar los cambios y confirmar el pipeline en el remoto. |
-| HKW-01 a HKW-32 | Pendientes | No se inicia HKW-01 hasta cerrar la aceptación de HKW-00. |
+| HKW-00 — Arranque greenfield | Completada | Compose local validado y workflow de CI ejecutado con éxito en GitHub Actions. |
+| HKW-01 a HKW-32 | Pendientes | HKW-01 es la siguiente épica autorizada; no se inició en este cambio. |
 
-Revisión del entorno (2026-12-02): existe el commit local `387f464` (`Inicio`) en `main` y `origin` apunta a `https://github.com/mayahkw/hkw.git`. SourceTree llegó al remoto al intentar publicar los cambios, pero GitHub rechazó el push porque la credencial OAuth no tiene el scope `workflow`; ningún cambio de ese push quedó publicado. Docker Desktop quedó activo. El vhost `hkw.test` de Kettle se había verificado antes con configuración local, pero el `.env` actual se creó desde `.env.example` para Compose y apunta a los servicios `postgres` y `redis`; esa configuración está dirigida a Docker. La aceptación local de Compose ya pasó; la ejecución del pipeline en remoto sigue pendiente.
+Revisión del entorno (2026-12-02): el commit `042fc7a` está publicado en `main`, sincronizada con `origin/main`. El primer intento de push fue rechazado por falta del scope OAuth `workflow`; tras corregir la autenticación de publicación, el push normal pasó. Docker Desktop está activo. GitHub Actions ejecutó el workflow CI para `042fc7a` con resultado `success` ([ejecución 1](https://github.com/mayahkw/hkw/actions/runs/46980290288)). El vhost `hkw.test` de Kettle se verificó históricamente con configuración local; el `.env` actual proviene de `.env.example` para Compose y apunta a los servicios `postgres` y `redis`.
 
 ## Decisiones iniciales
 Monolito modular Laravel + Vue 3/TypeScript/Inertia/Pinia + PostgreSQL; Redis, S3, Docker, Git, CI/CD. Ant Design Vue como candidato; Electron y Python para MIA. Validar versiones estables y compatibilidad antes de fijar dependencias. Separar tenant (cliente SaaS) de empresa legal y sucursal. Núcleo obligatorio; módulos opcionales por tenant y empresa; permisos por usuario. API REST versionada y adaptadores externos. No crear microservicios hasta justificarlo.
@@ -55,7 +55,7 @@ P0: fundamento; P1: piloto; P2: expansión. Las dependencias son puertas mínima
 - Evidencia Compose (2026-12-02): PHP 8.5.13; PostgreSQL 18 y Redis 8 saludables; Vite y Laravel levantados; tres migraciones aplicadas en PostgreSQL; Redis contestó `PONG`; `/up` y `/api/v1/health` respondieron desde el contenedor; `php artisan test` pasó (4 pruebas, 18 aserciones); Pint pasó en 28 archivos; `npm run build` completó con 773 módulos transformados; la sintaxis YAML del workflow y `docker compose config` validaron correctamente.
 - Revisión Git (2026-12-02): el commit `387f464` está local. El `Dockerfile` se cambió de PHP 8.4 a 8.5 para coincidir con el estándar del proyecto y quedó modificado después del commit. `.env` sigue ignorado.
 - Diagnóstico Kettle (2026-12-02): el virtual host `hkw.test` apunta a `public/` y SSL está configurado. El error `getaddrinfo for redis failed` se corrigió en el `.env` local usando cache/sesión en archivo y cola síncrona; el navegador ya renderiza la página inicial. La configuración local usa MySQL, mientras CI y el stack de referencia siguen usando PostgreSQL/Redis.
-- Pendiente para aceptar: publicar los cambios cuando haya conectividad con el remoto y ejecutar `.github/workflows/ci.yml` con PostgreSQL/Redis en GitHub Actions. El workflow ya está definido, pero su resultado remoto sigue sin verificarse.
+- Aceptación cumplida (2026-12-02): clon reproducible documentado y verificado previamente; migraciones y pruebas pasaron en GitHub Actions con PostgreSQL/Redis definidos por el workflow; revisión de secretos y exclusión de `.env` aprobadas. HKW-00 queda cerrada.
 
 ### HKW-01 — Core y multiempresa
 
