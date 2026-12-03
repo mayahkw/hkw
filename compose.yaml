@@ -5,7 +5,19 @@ services:
     build: .
     working_dir: /var/www/html
     command: sh -lc 'composer install --no-interaction && php artisan serve --host=0.0.0.0 --port=8000'
-    env_file: .env
+    env_file: .env.docker
+    environment:
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: hkw
+      DB_USERNAME: hkw
+      DB_PASSWORD: hkw-local-only
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      REDIS_HOST: redis
     ports:
       - "8000:8000"
     volumes:
@@ -40,9 +52,9 @@ services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: ${DB_DATABASE:-hkw}
-      POSTGRES_USER: ${DB_USERNAME:-hkw}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-hkw-local-only}
+      POSTGRES_DB: hkw
+      POSTGRES_USER: hkw
+      POSTGRES_PASSWORD: hkw-local-only
     ports:
       - "5432:5432"
     volumes:

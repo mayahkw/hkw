@@ -9,9 +9,9 @@ HKW starts from a clean repository. The roadmap proposes a modular Laravel monol
 
 ## Decisions
 
-- Laravel 13, PHP 8.4, Vue 3, TypeScript, Inertia 2, Vite, and Pinia form the initial stack. Composer and npm lockfiles freeze resolved dependencies.
-- PostgreSQL 18 is the development and CI database. SQLite in memory remains available only for fast isolated tests; CI runs migrations and tests against PostgreSQL.
-- Redis 8 backs local cache, queues, and sessions. Docker Compose provides local Postgres and Redis with health checks and persistent named volumes.
+- Laravel 13, PHP 8.5, Vue 3, TypeScript, Inertia 2, Vite, and Pinia form the initial stack. Composer and npm lockfiles freeze resolved dependencies.
+- Kettle Code serves the local application from `public/` over HTTPS and provides MySQL. PostgreSQL 18 is the CI database and the expected staging database. SQLite in memory remains available for fast isolated tests.
+- Local development uses file storage for cache and sessions and runs jobs synchronously. The CI workflow provisions Redis 8. The former Compose environment remains available as a reference.
 - Keep one Laravel application and one deployable monolith. Future modules use the roadmap's `modules/<Module>` boundary; do not create service boundaries before justified.
 - CI uses least-privilege read-only repository permission, locked dependencies, migrations, backend tests, style checks, and frontend production compilation.
 - `.env` is local and ignored. Committed environment examples use conspicuously local-only values; production credentials must come from a secret manager.
@@ -30,7 +30,7 @@ These are architecture constraints for later epics only. HKW-00 creates no tenan
 ## Consequences
 
 - Clean checkouts reproduce dependency versions with `composer.lock` and `package-lock.json`.
-- The local app relies on Docker Compose; contributors without Docker may run PHP and Node directly but must provide PostgreSQL and Redis themselves.
+- Verify migrations against MySQL locally and PostgreSQL in CI when database changes depend on engine behavior.
 - This baseline is not a production security review. Authentication, authorization, tenant isolation, backup recovery, and production deployment are handled by later epics.
 
 ## Version evidence

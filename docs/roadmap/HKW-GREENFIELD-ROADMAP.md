@@ -1,18 +1,24 @@
 # HKW Platform — Roadmap Greenfield v2.0
 
-Estado: propuesta de desarrollo desde cero. HKW-00 completada; HKW-01 a HKW-32 pendientes. No se requiere código de Globalia, NEXA ni MIA; sus conceptos se conservan como requisitos. Actualizado el 2026-12-02.
+Estado: desarrollo desde cero. HKW-00 completada, HKW-01 y HKW-02 pendientes de validación final, y HKW-03 a HKW-32 pendientes. No se requiere código de Globalia, NEXA ni MIA; sus conceptos se conservan como requisitos. Actualizado el 2026-12-02.
 
 ## Estado de avance
 
 | Alcance | Estado | Nota |
 |---|---|---|
-| HKW-00 — Arranque greenfield | Completada | Compose local validado y workflow de CI ejecutado con éxito en GitHub Actions. |
-| HKW-01 a HKW-32 | Pendientes | HKW-01 es la siguiente épica autorizada; no se inició en este cambio. |
+| HKW-00 — Arranque greenfield | Completada | Kettle y MySQL verificados localmente. GitHub Actions aprobó la configuración inicial. |
+| HKW-01 — Core y multiempresa | Pendiente de aceptación | Microsoft y Google integrados. Se pospuso la prueba de segundo factor con cuentas reales en ambos proveedores. |
+| HKW-02 — Gestor modular | Pendiente de validación final | Criterios funcionales verificados localmente. Faltan PostgreSQL en CI y la prueba manual con una sesión real. |
+| HKW-03 a HKW-32 | Pendientes | Sin iniciar. |
 
-Revisión del entorno (2026-12-02): el commit `042fc7a` está publicado en `main`, sincronizada con `origin/main`. El primer intento de push fue rechazado por falta del scope OAuth `workflow`; tras corregir la autenticación de publicación, el push normal pasó. Docker Desktop está activo. GitHub Actions ejecutó el workflow CI para `042fc7a` con resultado `success` ([ejecución 1](https://github.com/mayahkw/hkw/actions/runs/46980290288)). El vhost `hkw.test` de Kettle se verificó históricamente con configuración local; el `.env` actual proviene de `.env.example` para Compose y apunta a los servicios `postgres` y `redis`.
+### Entorno local elegido
+
+HKW se ejecuta directamente en Kettle con Apache, PHP y MySQL. Para trabajar en la plataforma, inicia Kettle y abre `https://hkw.test`. Laravel guarda la sesión y la caché en archivos locales. Docker queda como referencia de la configuración anterior.
+
+GitHub Actions está configurado para comprobar las migraciones y las pruebas con MySQL y PostgreSQL. El desarrollo local sigue usando MySQL en Kettle.
 
 ## Decisiones iniciales
-Monolito modular Laravel + Vue 3/TypeScript/Inertia/Pinia + PostgreSQL; Redis, S3, Docker, Git, CI/CD. Ant Design Vue como candidato; Electron y Python para MIA. Validar versiones estables y compatibilidad antes de fijar dependencias. Separar tenant (cliente SaaS) de empresa legal y sucursal. Núcleo obligatorio; módulos opcionales por tenant y empresa; permisos por usuario. API REST versionada y adaptadores externos. No crear microservicios hasta justificarlo.
+Monolito modular Laravel + Vue 3/TypeScript/Inertia/Pinia. Kettle y MySQL para desarrollo local. PostgreSQL y Redis para CI y como referencia para staging. Git, CI/CD y S3. Ant Design Vue como candidato; Electron y Python para MIA. Validar versiones estables y compatibilidad antes de fijar dependencias. Separar tenant (cliente SaaS) de empresa legal y sucursal. Núcleo obligatorio; módulos opcionales por tenant y empresa; permisos por usuario. API REST versionada y adaptadores externos. No crear microservicios hasta justificarlo.
 
 ## Estructura inicial del repositorio (propuesta)
 ```text
@@ -47,31 +53,72 @@ P0: fundamento; P1: piloto; P2: expansión. Las dependencias son puertas mínima
 
 ### HKW-00 — Arranque greenfield
 
-- Prioridad: P0. Dependencias: ninguna. Estado: en progreso (2026-12-02).
-- Tareas: inicializar Git y Laravel/Vue; configurar Docker con PostgreSQL y Redis; crear entornos local, CI y staging; fijar versiones y convenciones; documentar ADR de tenancy y módulos; crear pruebas de humo y pipeline; preparar datos sintéticos.
+- Prioridad: P0. Dependencias: ninguna. Estado: completada (2026-12-02).
+- Tareas: inicializar Git y Laravel/Vue; configurar los entornos local y de CI; documentar staging; fijar versiones y convenciones; documentar ADR de tenancy y módulos; crear pruebas de humo y pipeline; preparar datos sintéticos.
 - Aceptación: un clon limpio arranca con instrucciones reproducibles; migraciones y pruebas pasan en CI; ningún secreto versionado.
 - Entregables: repositorio inicial, README, ADR, pipeline y evidencia de ejecución.
 - Evidencia local previa: scaffold Laravel 13 / Vue 3 / TypeScript / Inertia / Pinia; Compose y estándares documentados; las pruebas, Pint, npm, build, migraciones SQLite y `.env` ignorado se habían verificado en ejecuciones anteriores.
 - Evidencia Compose (2026-12-02): PHP 8.5.13; PostgreSQL 18 y Redis 8 saludables; Vite y Laravel levantados; tres migraciones aplicadas en PostgreSQL; Redis contestó `PONG`; `/up` y `/api/v1/health` respondieron desde el contenedor; `php artisan test` pasó (4 pruebas, 18 aserciones); Pint pasó en 28 archivos; `npm run build` completó con 773 módulos transformados; la sintaxis YAML del workflow y `docker compose config` validaron correctamente.
-- Revisión Git (2026-12-02): el commit `387f464` está local. El `Dockerfile` se cambió de PHP 8.4 a 8.5 para coincidir con el estándar del proyecto y quedó modificado después del commit. `.env` sigue ignorado.
-- Diagnóstico Kettle (2026-12-02): el virtual host `hkw.test` apunta a `public/` y SSL está configurado. El error `getaddrinfo for redis failed` se corrigió en el `.env` local usando cache/sesión en archivo y cola síncrona; el navegador ya renderiza la página inicial. La configuración local usa MySQL, mientras CI y el stack de referencia siguen usando PostgreSQL/Redis.
+- Revisión Git (2026-12-02): el commit `042fc7a` está publicado en `main` y sincronizado con `origin/main`; el workflow CI terminó correctamente. El `Dockerfile` usa PHP 8.5 y `.env` sigue ignorado.
+- Verificación local con Kettle (2026-12-02): inicio y archivo JavaScript con HTTP 200, ruta de estado activa, tres migraciones aplicadas en MySQL, compilación del frontend y 4 pruebas con 18 aserciones. Los contenedores de HKW estaban detenidos.
 - Aceptación cumplida (2026-12-02): clon reproducible documentado y verificado previamente; migraciones y pruebas pasaron en GitHub Actions con PostgreSQL/Redis definidos por el workflow; revisión de secretos y exclusión de `.env` aprobadas. HKW-00 queda cerrada.
 
 ### HKW-01 — Core y multiempresa
 
-- Prioridad: P0. Dependencias: HKW-00. Estado: pendiente.
+- Prioridad: P0. Dependencias: HKW-00. Estado: pendiente de aceptación (2026-12-02).
 - Alcance: Tenants, empresas, sucursales, usuarios, identidad OIDC, MFA, roles y permisos por registro.
 - Tareas: Crear esquema tenants/companies/branches y membresías; implementar login, MFA y OIDC; aplicar políticas de acceso en API y jobs; probar dos tenants con usuarios cruzados.
 - Criterio de aceptación: Pruebas de aislamiento entre empresas y acceso denegado por defecto.
 - Entregables: código nuevo revisado, pruebas automatizadas, documentación técnica y funcional, evidencia de aceptación y procedimiento de rollback.
 
+#### HKW-01 explicado en lenguaje sencillo
+
+HKW-01 construirá la base para que varias organizaciones usen la misma plataforma sin ver la información de las demás:
+
+1. **Acordar cómo se organiza cada cliente.** Un cliente de HKW es una cuenta; dentro de esa cuenta puede haber una o más empresas legales y sucursales. La dirección `hkw.test` solo sirve para entrar a la instalación local; no representa por sí sola a un cliente.
+2. **Registrar personas y pertenencias.** Cada persona tendrá una cuenta y se indicará a qué cliente, empresa y sucursal pertenece, y qué puede hacer allí.
+3. **Cerrar el acceso por defecto.** Una persona solo verá la información para la que recibió permiso. No tener permiso significa no entrar.
+4. **Probar la separación.** Se crearán dos clientes de prueba con personas diferentes; se comprobará que nadie pueda ver o modificar la información del otro.
+5. **Conectar el inicio de sesión seguro.** HKW ofrecerá Microsoft Entra ID y Google Workspace. Cada persona podrá elegir entre las opciones habilitadas para su organización. Ambas deberán cumplir el requisito de verificación en dos pasos.
+
+#### Avance y evidencia de aceptación
+
+- **Implementado.** Modelo cliente → empresa → sucursal en MySQL. Cada usuario requiere una membresía en la empresa y una asignación explícita para entrar a una sucursal. El rol lector consulta y el gestor puede cambiar el nombre de las sucursales asignadas. Al retirar la membresía de la empresa se eliminan sus asignaciones en sucursales.
+- **Implementado.** La API comprueba la sesión, valida que los registros pertenezcan a la organización indicada y devuelve 404 si el usuario carece de acceso. El trabajo que cambia el nombre de una sucursal vuelve a comprobar la pertenencia y el permiso al ejecutarse.
+- **Verificado.** 15 pruebas y 52 aserciones en MySQL de Kettle y en SQLite. Las pruebas cubren dos clientes, empresas del mismo cliente, sucursales de la misma empresa, acceso denegado por defecto y revocación de permisos. La migración se revirtió y se volvió a aplicar en una base MySQL temporal. Después se aplicó en la base local de HKW.
+- **Identidad externa preparada.** La migración de vínculos de identidad se aplicó en MySQL de Kettle. El administrador puede vincular una identidad verificada de cada proveedor a una cuenta HKW existente. El vínculo usa proveedor, emisor e identificador estable. El correo no otorga acceso. Las dos identidades pueden apuntar a la misma cuenta y heredan sus permisos.
+- **Verificación de identidad en base de datos.** 19 pruebas y 70 aserciones en MySQL y SQLite. Se comprobó que los dos vínculos pueden coexistir, que un vínculo no se reasigna a otra cuenta y que vincular no asigna acceso a empresas ni sucursales. La migración de identidad se revirtió y se reaplicó en una base MySQL temporal.
+- **Inicio de sesión implementado.** Microsoft Entra ID y Google Workspace usan código de autorización con PKCE. HKW verifica firma, emisor, audiencia, vigencia, nonce y directorio o dominio antes de abrir sesión para una identidad vinculada. El proveedor aplica el segundo factor; habilitar el botón requiere la confirmación de su política por el administrador.
+- **Pruebas automatizadas del acceso.** 38 pruebas y 265 aserciones pasaron en MySQL de Kettle y SQLite. Las pruebas usan respuestas de proveedor simuladas y tokens firmados para validar ambos accesos y el rechazo de sesiones inválidas. También pasaron la compilación del frontend y Pint. Kettle sirvió la pantalla de acceso por HTTPS en `hkw.test`.
+- **Entorno para pruebas reales.** Kettle rechazó `localhost` como alias. La entrada HTTPS en `localhost:8443` usa Apache, PHP y la autoridad certificadora de Kettle, y comparte el MySQL de HKW. Las pantallas de acceso en `hkw.test` y `localhost:8443` devolvieron HTTP 200. La [guía de Microsoft Entra ID y Google Workspace](../acceptance/HKW-01-identidad.md) incluye las direcciones de retorno actualizadas.
+- **Pendiente para cerrar HKW-01.** Completar en `.env` los datos de ambos registros de prueba y comprobar inicios de sesión reales con segundo factor en los dos proveedores. Registrar la evidencia y ejecutar CI en PostgreSQL para estos cambios.
+- **Reversión.** Retirar primero el código que usa las tablas. Revertir `2026_12_02_230539_create_federated_identities_table` elimina los vínculos externos. Revertir `2026_12_02_224410_create_organization_tables` elimina los clientes, empresas, sucursales y membresías. Usar una base descartable o respaldar los datos y verificar las dependencias.
+
+La persona responsable del proyecto autorizó iniciar HKW-02 durante la espera. La aceptación de HKW-01 todavía requiere las dos pruebas de segundo factor con cuentas reales.
+
 ### HKW-02 — Gestor modular
 
-- Prioridad: P0. Dependencias: HKW-01. Estado: pendiente.
+- Prioridad: P0. Dependencias: HKW-01. Estado: pendiente de validación final (2026-12-02), con el inicio autorizado mientras se verifica el segundo factor.
 - Alcance: Manifiesto hkw-module.json, dependencias, versiones, migraciones, licencias, flags y menús.
 - Tareas: Definir esquema del manifiesto y registro; resolver grafo de dependencias y versiones; implementar activación transaccional por tenant y menú dinámico; probar desactivación con datos y dependientes.
 - Criterio de aceptación: Activar/desactivar por empresa sin pérdida de datos; bloquear dependencias incompatibles.
 - Entregables: código nuevo revisado, pruebas automatizadas, documentación técnica y funcional, evidencia de aceptación y procedimiento de rollback.
+
+#### Avance y decisiones
+
+- **Catálogo.** HKW lee archivos `modules/*/hkw-module.json` incluidos en el despliegue. `id`, `name` y `version` identifican el módulo. `requires` fija las versiones exactas de dependencias. `features` declara las funciones y sus roles iniciales. `menu` puede exigir una función. `licenseRequired`, `migrations` y `upgradeFrom` declaran la licencia, las migraciones requeridas y las versiones desde las que se permite actualizar.
+- **Activación por empresa.** El gestor de una empresa puede activar y desactivar módulos instalados mediante la API. Cada cambio se guarda en una transacción. Un módulo solo puede activarse si sus dependencias están activas en esa empresa y coinciden sus versiones. Un módulo activo bloquea la desactivación de sus dependencias.
+- **Datos y navegación.** La desactivación conserva la fila de estado y su versión, y actualiza exclusivamente la tabla del gestor. La API devuelve entradas de menú para los módulos habilitados y compatibles. Un cambio de versión instalada queda bloqueado para activación hasta que exista un procedimiento de actualización.
+- **Verificado.** 45 pruebas y 315 aserciones en MySQL de Kettle y SQLite. Los casos del gestor cubren permisos, aislamiento por empresa, activación, desactivación, versiones incompatibles y ciclos. Se probó la reversión en MySQL temporal y se aplicó la migración en Kettle. La API de módulos devolvió 401 sin sesión.
+- **Pantalla y módulo de ejemplo.** La pantalla **Módulos** lista las empresas asignadas al usuario. En una empresa, el gestor puede activar o desactivar **Notas de ejemplo** y el lector puede consultar la nota mientras el módulo esté activo. El menú solo enlaza módulos disponibles y el acceso directo a la nota devuelve 404 cuando el módulo está inactivo.
+- **Prueba funcional.** Iniciar sesión, abrir **Módulos**, elegir una empresa donde se tenga rol gestor, activar **Notas de ejemplo**, abrir el módulo y guardar una nota. Volver al gestor, desactivar el módulo y comprobar que desaparece del menú. Reactivarlo y abrir de nuevo la nota para confirmar que el texto sigue ahí.
+- **Evidencia de la pantalla.** 49 pruebas y 449 aserciones en MySQL de Kettle y SQLite. Las pruebas de las rutas web con sesión de prueba guardaron una nota de dos líneas, bloquearon su lectura y escritura al desactivar el módulo y recuperaron el texto exacto al reactivarlo. También verificaron los permisos y la separación entre empresas. Pasaron la compilación de Vue y la reversión de la migración en MySQL temporal. La migración quedó aplicada en Kettle y `hkw.test/modules` redirigió al acceso sin sesión. La prueba manual con una sesión real sigue pendiente de habilitar un proveedor de HKW-01.
+- **Administración y licencias.** El operador de HKW otorga el rol de administración por cliente con `php artisan hkw:module-control grant-admin ID_CLIENTE ID_USUARIO --no-interaction` y lo retira con `revoke-admin`. Desde **Módulos → Administración por cliente**, el administrador permite o bloquea módulos para su cliente y ajusta cada función por usuario y empresa. La licencia se emite desde operación con `php artisan hkw:module-control license ID_CLIENTE ID_MODULO --through=AAAA-MM-DD --no-interaction` y se revoca con `revoke-license`. La fecha es el último día válido en UTC. Una licencia vencida o un bloqueo suspende el acceso y el menú del módulo y de sus dependientes. Restaurar la licencia o el permiso recupera las activaciones guardadas.
+- **Permisos por función.** El administrador puede permitir, denegar o volver al permiso del rol. El vínculo de empresa sigue siendo obligatorio. En **Notas de ejemplo**, la lectura y la edición se controlan de forma independiente. La edición también exige lectura. Las excepciones se eliminan al retirar la membresía. La API y las pantallas comparten las reglas.
+- **Actualización por empresa.** Publicar código y manifiestos revisados, respaldar los datos y aplicar las migraciones con `php artisan migrate --no-interaction`. Ejecutar `php artisan hkw:module-upgrade ID_EMPRESA ID_MODULO --no-interaction` para cada estado de la versión anterior. HKW valida el origen, las migraciones, la licencia y las dependencias. Si un dependiente activo sigue fijado a una versión incompatible, debe desactivarse antes. La actualización conserva el estado de activación y los datos. **Notas de ejemplo 1.1.0** añade un número de revisión a las notas existentes.
+- **Evidencia final local (2026-12-02).** 54 pruebas y 577 aserciones en MySQL de Kettle y SQLite. Se verificaron el vencimiento y la revocación de licencias, el aislamiento del administrador, los permisos de lectura y edición, y el rechazo de actualizaciones sin sus migraciones o con dependientes incompatibles. En MySQL temporal se insertó una nota con el esquema anterior, se aplicó la migración y se actualizó el módulo de 1.0.0 a 1.1.0. El contenido y la activación se conservaron. Pasaron Pint y la compilación frontend. Se aplicaron ambas migraciones en la base local de Kettle y se comprobó el acceso al sitio.
+- **Validación final.** La CI incluye MySQL 8.4 y PostgreSQL 18. La [guía de sesión real para HKW-02](../acceptance/HKW-02-sesion-real.md) describe cómo probar la conservación de notas, el bloqueo por cliente y los permisos de edición. La prueba manual está pendiente de habilitar un proveedor de HKW-01. HKW-03 sigue pendiente.
+- **Reversión.** Retirar las rutas y el código correspondiente antes de revertir migraciones. Respaldar datos, controles y estados de versión. La reversión de la revisión de notas elimina solo ese campo. Revertir la creación de notas, controles o estados elimina los registros de esas tablas. Para volver a una versión anterior, restaurar el respaldo compatible con el código anterior. El comando de actualización solo admite avances.
 
 ### HKW-03 — Infraestructura y seguridad
 

@@ -1,0 +1,19 @@
+{
+  "id": "example-notes",
+  "name": "Notas de ejemplo",
+  "version": "1.1.0",
+  "requires": {},
+  "licenseRequired": false,
+  "features": {
+    "view": ["viewer", "manager"],
+    "edit": ["manager"]
+  },
+  "migrations": [
+    "2026_12_03_024221_create_example_module_notes_table",
+    "2026_12_03_025944_add_revision_to_example_module_notes_table"
+  ],
+  "upgradeFrom": ["1.0.0"],
+  "menu": [
+    { "label": "Notas de ejemplo", "route": "web.modules.example-notes.show", "feature": "view" }
+  ]
+}

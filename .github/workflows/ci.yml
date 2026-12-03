@@ -2,30 +2,52 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/hkw-02-mysql-ci]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   checks:
+    name: Checks (${{ matrix.label }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: MySQL
+            driver: mysql
+            image: mysql:8.4
+            port: 3306
+            extension: pdo_mysql
+            healthcheck: mysqladmin ping --host=127.0.0.1 --silent
+          - label: PostgreSQL
+            driver: pgsql
+            image: postgres:18-alpine
+            port: 5432
+            extension: pdo_pgsql
+            healthcheck: pg_isready -U hkw -d hkw
     services:
-      postgres:
-        image: postgres:18-alpine
+      database:
+        image: ${{ matrix.image }}
         env:
           POSTGRES_DB: hkw
           POSTGRES_USER: hkw
           POSTGRES_PASSWORD: hkw-ci-only
+          MYSQL_DATABASE: hkw
+          MYSQL_USER: hkw
+          MYSQL_PASSWORD: hkw-ci-only
+          MYSQL_ROOT_PASSWORD: hkw-root-ci-only
         ports:
-          - 5432:5432
+          - ${{ matrix.port }}:${{ matrix.port }}
         options: >-
-          --health-cmd "pg_isready -U hkw -d hkw"
+          --health-cmd "${{ matrix.healthcheck }}"
           --health-interval 5s
           --health-timeout 3s
-          --health-retries 10
+          --health-retries 20
       redis:
         image: redis:8-alpine
         ports:
@@ -38,9 +60,9 @@ jobs:
     env:
       APP_ENV: testing
       APP_URL: http://localhost
-      DB_CONNECTION: pgsql
+      DB_CONNECTION: ${{ matrix.driver }}
       DB_HOST: 127.0.0.1
-      DB_PORT: 5432
+      DB_PORT: ${{ matrix.port }}
       DB_DATABASE: hkw
       DB_USERNAME: hkw
       DB_PASSWORD: hkw-ci-only
@@ -56,7 +78,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: intl, pdo_pgsql, redis, zip
+          extensions: intl, ${{ matrix.extension }}, redis, zip
           tools: composer:v2
           coverage: none
 
@@ -72,12 +94,12 @@ jobs:
       - name: Prepare Laravel application
         run: |
           cp .env.example .env
-          php artisan key:generate --force
+          php artisan key:generate --force --no-interaction
 
-      - name: Apply PostgreSQL migrations
-        run: php artisan migrate --force
+      - name: Apply ${{ matrix.label }} migrations
+        run: php artisan migrate --force --no-interaction
 
-      - name: Run Laravel tests
+      - name: Run Laravel tests with ${{ matrix.label }}
         run: php artisan test --compact
 
       - name: Check PHP formatting

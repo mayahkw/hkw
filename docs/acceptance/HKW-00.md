@@ -49,15 +49,12 @@ The `Dockerfile` uses PHP 8.5 to match the project standard. The published `main
 
 The remote is `origin`; the branch is synchronized. An initial SourceTree push was rejected for missing OAuth `workflow` scope; after authentication was corrected, the normal push succeeded and CI passed.
 
-## Kettle Code domain check (2026-12-02)
+## Kettle Code local environment (2026-12-02)
 
-- Kettle has an enabled `hkw.test` virtual host with `DocumentRoot` at this repository's `public/` directory and SSL enabled.
-- A direct shell request could not resolve `hkw.test` in the command environment. The user's browser successfully loaded the site after the local configuration fix below, so browser access is verified.
-- The current ignored local `.env` was copied from `.env.example` for the Docker Compose stack; it points to the Compose PostgreSQL and Redis services. This is not the prior Kettle/MySQL host configuration, so do not assume `hkw.test` is currently backed by the same settings.
-- Historically, the browser reload initially reproduced `RedisException: getaddrinfo for redis failed`. Changing the local Kettle `.env` to file sessions/cache and a synchronous queue made the browser render the HKW welcome page. The current `.env` has since been replaced with the Compose template above.
-- Current local runtime is Docker Compose, not the earlier Kettle/MySQL setup. The Kettle domain may need its own host-oriented `.env` before use; this does not affect the accepted Compose configuration.
-
-The prior Kettle check is historical evidence only; the accepted runtime and CI baseline is Docker Compose with PostgreSQL and Redis.
+- The enabled `hkw.test` virtual host serves this repository's `public/` directory over HTTPS.
+- The ignored local `.env` points to Kettle's `hkw` MySQL database and uses file sessions, file cache, and synchronous jobs.
+- With the HKW containers stopped, the Kettle HTTPS virtual host returned HTTP 200 for the home page and compiled JavaScript. The health route returned `{"status":"ok"}`. Laravel found all three migrations applied in MySQL. The frontend build and all four PHPUnit tests passed.
+- The earlier Compose validation above records the initial environment. The local workflow now uses Kettle.
 
 ## Rollback
 

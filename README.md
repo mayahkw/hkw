@@ -1,24 +1,19 @@
 # HKW Platform
 
-Greenfield modular monolith foundation using Laravel 13, Vue 3, TypeScript, Inertia, and Pinia. Work is limited to roadmap epic HKW-00; no tenant, business, integration, analytics, or AI feature is implemented.
+Greenfield modular monolith foundation using Laravel 13, Vue 3, TypeScript, Inertia, and Pinia. HKW-01 is in progress with the organization hierarchy and access policies in place.
 
 ## Quick start
 
-See [Local, CI, and staging environments](docs/environments.md). For Docker Desktop:
+Start Apache, PHP 8.5, and MySQL in Kettle Code. Set up `hkw.test` to serve this repository's `public/` directory and enable HTTPS. Keep your existing `.env`, or copy `.env.example` on a clean checkout and enter the credentials for your local MySQL database.
 
 ```sh
-cp .env.example .env
-php artisan key:generate
-docker compose up --build
+composer install
+npm ci
+npm run build
+php artisan migrate --no-interaction
 ```
 
-In a second terminal, apply migrations:
-
-```sh
-docker compose exec app php artisan migrate
-```
-
-Open `http://localhost:8000`. The starter stack provides PostgreSQL, Redis, Laravel, and Vite. Never reuse the example credentials outside a disposable local environment.
+On a clean checkout, run `php artisan key:generate --no-interaction` after installing Composer dependencies and before opening the site. Open `https://hkw.test` once the database and assets are ready. See the [environment guide](docs/environments.md) for the full setup.
 
 ## Quality checks
 
@@ -45,4 +40,4 @@ GitHub Actions runs PostgreSQL migrations, backend tests, Pint, and the producti
 
 ## Roadmap
 
-See [HKW-GREENFIELD-ROADMAP.md](docs/roadmap/HKW-GREENFIELD-ROADMAP.md) for the full backlog and current status. ADR 0001 records the initial stack decision. HKW-00 does not authorize starting later epics.
+See [HKW-GREENFIELD-ROADMAP.md](docs/roadmap/HKW-GREENFIELD-ROADMAP.md) for the full backlog and current status. ADR 0001 records the initial stack decision.
